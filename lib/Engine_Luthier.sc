@@ -58,7 +58,8 @@ Engine_Luthier : CroneEngine {
 			// sound at once: DetectSilence pauses again on every silent sample once
 			// it has fired, and a strike's very first sample is zero, so at audio
 			// rate a woken voice paused itself in the block it woke in.
-			DetectSilence.kr(Amplitude.kr(sig, 0.01, 0.1) + Trig1.kr(trig, 0.1), 0.00002, 0.4, doneAction: 1);
+			// (Amplitude.kr on an audio input runs its times 64 times too fast)
+			DetectSilence.kr(A2K.kr(Amplitude.ar(sig, 0.01, 0.1)) + Trig1.kr(trig, 0.1), 0.00002, 0.4, doneAction: 1);
 			Out.ar(\out.kr(0), Pan2.ar(sig, \pan.kr(0)));
 			Out.ar(\bodyOut.kr(0), sig * \send.kr(0));
 		}).add;
