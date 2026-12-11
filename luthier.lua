@@ -32,6 +32,7 @@ local DEMO = include "lib/demo"
 local ZU = include "lib/ui_zither"
 local DU = include "lib/ui_drums"
 local WU = include "lib/ui_winds"
+local Splash = include "lib/splash"
 
 -- which workshop: 1 bars (this file), 2 a zither, 3 drums, 4 winds (their modules)
 local FAMILIES = { "bars", "a zither", "drums", "a flute" }
@@ -92,6 +93,26 @@ local ticker
 
 local function P(id) return params:get(id) end
 local function say(text, long) message, message_until = text, util.time() + (long or 1.8) end
+
+-- the opening plays until splash_t0 + Splash.DUR, or a key
+local splash_t0 = nil
+local swallowed = {}         -- keys whose press ended the opening: their release is spent too
+
+local function splashing()
+  return splash_t0 ~= nil and util.time() < splash_t0 + Splash.DUR
+end
+
+-- the opening is over, in time or by a key: what was said at start is
+-- shown from now, for as long as it was to be
+local function end_splash()
+  message_until = message_until + (util.time() - splash_t0)
+  splash_t0 = nil
+end
+
+local function skip_splash()
+  if splashing() then end_splash() return true end
+  return false
+end
 
 -- ----------------------------------------------------------------- pitch
 
@@ -984,6 +1005,11 @@ local function draw_chips()
 end
 
 function redraw()
+  if splashing() then
+    Splash.draw(util.time() - splash_t0)
+    screen.update()
+    return
+  end
   screen.clear()
   screen.aa(0)
   screen.line_width(1)
@@ -1003,6 +1029,7 @@ end
 
 local function grid_redraw()
   if g.device == nil then return end
+  if splashing() then Splash.grid(g, util.time() - splash_t0) return end
   g:all(0)
   local n = math.min(16, nslots())
   local mod = module()
@@ -1043,6 +1070,10 @@ end
 
 -- a key: strike that bar, the bottom row in its middle, higher toward its end
 g.key = function(x, y, z)
+  -- a press that ends the opening is spent doing so, and its release too
+  local id = x .. "," .. y
+  if z == 1 and skip_splash() then swallowed[id] = true return end
+  if z == 0 and swallowed[id] then swallowed[id] = nil return end
   local mod = module()
   -- a flute is blown for as long as the key is held
   if mod and mod.grid_key then mod.grid_key(x, y, z) return end
@@ -1101,6 +1132,7 @@ end
 -- ----------------------------------------------------------------- controls
 
 function enc(n, d)
+  if skip_splash() then return end
   local mod = module()
   if held[1] and n == 1 then
     local was = page
@@ -1165,6 +1197,10 @@ function enc(n, d)
 end
 
 function key(n, z)
+  -- a press that ends the opening is spent doing so, and its release too
+  -- (K1's would let go of a hand that was never put down)
+  if z == 1 and skip_splash() then swallowed[n] = true return end
+  if z == 0 and swallowed[n] then swallowed[n] = nil return end
   held[n] = (z == 1)
   if n == 1 then
     -- on the frame, K1 is a hand on the bars; let go anywhere, it lets go
@@ -1295,6 +1331,7 @@ end
 
 local function tick()
   now = util.time()
+  if splash_t0 and not splashing() then end_splash() end
   redraw()
   grid_redraw()
 end
@@ -1341,6 +1378,7 @@ local function context()
 end
 
 function init()
+  splash_t0 = util.time()
   math.randomseed(os.time())
   for i = 1, MAX_SLOTS do slots[i] = { bar = nil } end
   local W = context()
