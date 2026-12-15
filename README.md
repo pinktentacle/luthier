@@ -172,7 +172,9 @@ true — thick walls and wide bores pull them flat — and getting the scale
 and its octaves both right is the flute maker's whole art. Holes drilled
 too close crack the wall between them.
 
-**Grid** (optional): one column a place; the bottom row plays the middle of
+**Grid** (optional; 64, 128 or 256): one column a place, as tall as the grid
+(on a 64 with more than eight places, the first eight are above the others,
+each column four keys tall); the bottom row plays the middle of
 a bar, the middle of a string, the centre of a drum, higher rows nearer the
 end, the bridge, the rim. Each column lights as it rings. For the flute, a
 key blows its fingering as long as it is held, higher rows harder (the top

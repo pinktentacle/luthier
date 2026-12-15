@@ -87,6 +87,11 @@ local now = 0
 local dirty_state = false
 local anim = { tap = nil, chips = {}, offcut = nil, crack = nil, glow = {}, mallet = nil }
 local g = grid.connect()
+-- the grid's keys across and down: 8 x 8, 16 x 8 or 16 x 16
+local function grid_size()
+  local c, r = g.cols or 0, g.rows or 0
+  return c > 0 and math.min(c, 16) or 16, r > 0 and math.min(r, 16) or 8
+end
 local midi_out, midi_in
 local hanging = {}
 local ticker
@@ -1027,21 +1032,34 @@ end
 
 -- ----------------------------------------------------------------- grid
 
+-- a column a place, as tall as the grid; more places than columns: they
+-- stand on two floors, half as tall
+local function grid_floors()
+  local cols, rows = grid_size()
+  return cols, rows // math.ceil(nslots() / cols)
+end
+
 local function grid_redraw()
   if g.device == nil then return end
-  if splashing() then Splash.grid(g, util.time() - splash_t0) return end
+  if splashing() then
+    local cols, rows = grid_size()
+    Splash.grid(g, util.time() - splash_t0, cols, rows)
+    return
+  end
   g:all(0)
-  local n = math.min(16, nslots())
+  local n = nslots()
+  local cols, h = grid_floors()
+  local function led(i, k, l) g:led((i - 1) % cols + 1, (i - 1) // cols * h + k, l) end
   local mod = module()
   if mod then
     for i = 1, n do
       if mod.has(i) then
         local glow = mod.glow(i)
-        local lit = math.floor(glow * 8 + 0.5)
-        for y = 1, 8 do
-          local lvl = (y == 8) and 3 or 0
-          if 9 - y <= lit then lvl = math.max(lvl, 4 + math.floor(glow * 11)) end
-          g:led(i, y, util.clamp(lvl, 0, 15))
+        local lit = math.floor(glow * h + 0.5)
+        for y = 1, h do
+          local lvl = (y == h) and 3 or 0
+          if h + 1 - y <= lit then lvl = math.max(lvl, 4 + math.floor(glow * 11)) end
+          led(i, y, util.clamp(lvl, 0, 15))
         end
       end
     end
@@ -1054,15 +1072,15 @@ local function grid_redraw()
       local glow = 0
       local gl = anim.glow[i]
       if gl then glow = gl.amp * math.exp(-(now - gl.t) * 6.9 / math.max(0.2, gl.ring)) end
-      local lit = math.floor(glow * 8 + 0.5)
-      for y = 1, 8 do
-        local lvl = (y == 8) and 3 or 0
-        if 9 - y <= lit then lvl = math.max(lvl, 4 + math.floor(glow * 11)) end
-        if i == sel and y == 8 then lvl = math.max(lvl, 6) end
-        g:led(i, y, util.clamp(lvl, 0, 15))
+      local lit = math.floor(glow * h + 0.5)
+      for y = 1, h do
+        local lvl = (y == h) and 3 or 0
+        if h + 1 - y <= lit then lvl = math.max(lvl, 4 + math.floor(glow * 11)) end
+        if i == sel and y == h then lvl = math.max(lvl, 6) end
+        led(i, y, util.clamp(lvl, 0, 15))
       end
     elseif bench.slot == i and bench.bar then
-      g:led(i, 8, 1)
+      led(i, h, 1)
     end
   end
   g:refresh()
@@ -1075,18 +1093,21 @@ g.key = function(x, y, z)
   if z == 1 and skip_splash() then swallowed[id] = true return end
   if z == 0 and swallowed[id] then swallowed[id] = nil return end
   local mod = module()
+  -- the place, and how high in its column: 0 the bottom row, 1 the top
+  local cols, h = grid_floors()
+  local i, up = (y - 1) // h * cols + x, (h - 1 - (y - 1) % h) / (h - 1)
   -- a flute is blown for as long as the key is held
-  if mod and mod.grid_key then mod.grid_key(x, y, z) return end
-  if z ~= 1 or x > nslots() then return end
+  if mod and mod.grid_key then mod.grid_key(i, up, z, id) return end
+  if z ~= 1 or i > nslots() then return end
   if mod then
     -- a string: the bottom row plucks it in the middle, higher nearer the
     -- bridge; a drum: the bottom row strikes its centre, higher nearer the rim
-    mod.strike(x, (8 - y) / 7, 0.85)
+    mod.strike(i, up, 0.85)
     return
   end
-  sel = x
-  local u = 0.5 - (8 - y) / 7 * 0.45
-  strike_slot(x, u, 0.85)
+  sel = i
+  local u = 0.5 - up * 0.45
+  strike_slot(i, u, 0.85)
 end
 
 -- ----------------------------------------------------------------- midi

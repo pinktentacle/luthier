@@ -300,17 +300,17 @@ end
 
 -- the grid's columns ring one after the other, softly, from the bottom,
 -- and fade with the opening
-function S.grid(g, t)
+function S.grid(g, t, cols, rows)
   g:all(0)
   local f = util.clamp(S.DUR - t, 0, 1)
-  for x = 1, 16 do
-    local a = t - (0.15 + (x - 1) * 0.1)
+  for x = 1, cols do
+    local a = t - (0.15 + (x - 1) * 1.6 / cols)
     if a > 0 then
       local glow = math.exp(-a / 0.4)
-      local lit = math.floor(glow * 8 + 0.5)
-      for y = 1, 8 do
-        local l = (y == 8) and 2 or 0
-        if 9 - y <= lit then l = math.max(l, 2 + 4 * glow) end
+      local lit = math.floor(glow * rows + 0.5)
+      for y = 1, rows do
+        local l = (y == rows) and 2 or 0
+        if rows + 1 - y <= lit then l = math.max(l, 2 + 4 * glow) end
         g:led(x, y, lv(l * f))
       end
     end

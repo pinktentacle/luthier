@@ -82,19 +82,23 @@ end
 
 function U.note_in(note, vel) end
 
-local function grid_p(y) return 0.8 + (8 - y) / 7 * 1.1 end
-
--- the grid: hold to blow, the row how hard; the last key held sounds
-function U.grid_key(x, y, z)
-  if not flute or x > n_notes() then return end
-  local key = x .. ":" .. y
+-- the grid: hold to blow, harder the higher in the column (up: 0 its bottom
+-- row, 1 its top); the last key held sounds. key: the grid's key, by name
+function U.grid_key(k, up, z, key)
+  if not flute then return end
   if z == 1 then
+    if k > n_notes() then return end
     for i = #held, 1, -1 do if held[i].key == key then table.remove(held, i) end end
-    held[#held + 1] = { key = key, k = x, p = grid_p(y) }
-    sel = x
-    blow(flute, x, grid_p(y), "grid")
+    local p = 0.8 + up * 1.1
+    held[#held + 1] = { key = key, k = k, p = p }
+    sel = k
+    blow(flute, k, p, "grid")
   else
-    for i = #held, 1, -1 do if held[i].key == key then table.remove(held, i) end end
+    local was_held = false
+    for i = #held, 1, -1 do
+      if held[i].key == key then table.remove(held, i); was_held = true end
+    end
+    if not was_held and k > n_notes() then return end
     if #held > 0 then
       local h = held[#held]
       blow(flute, h.k, h.p, "grid")
