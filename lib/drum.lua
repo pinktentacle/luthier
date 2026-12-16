@@ -37,15 +37,15 @@ local J = {
 
 Drum.SHELLS = {
   { key = "frame", depth = 0.06, sizes = { 0.30, 0.40, 0.50 }, air = "open", principal = "01",
-    blurb = "a wooden ring, open behind: tar, bodhran" },
+    blurb = "an open ring: tar, bodhran" },
   { key = "tom", depth = 0.30, sizes = { 0.25, 0.32, 0.40 }, air = "closed", principal = "01",
     blurb = "a deep maple shell, round" },
   { key = "goblet", depth = 0.40, sizes = { 0.22, 0.28, 0.34 }, air = "goblet", principal = "01",
-    blurb = "clay with a waist: a bass from its air" },
+    blurb = "clay: a bass from its air" },
   { key = "kettle", depth = 0.45, sizes = { 0.55, 0.65, 0.75 }, air = "kettle", principal = "11",
-    blurb = "a copper bowl: its air makes it sing in tune" },
+    blurb = "copper: its air is in tune" },
   { key = "tabla", depth = 0.25, sizes = { 0.13, 0.15, 0.17 }, air = "closed", principal = "01",
-    blurb = "the tabla's right drum: small, high, for paste" },
+    blurb = "the tabla's: high, for paste" },
 }
 
 Drum.HEADS = {

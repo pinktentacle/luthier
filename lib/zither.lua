@@ -28,13 +28,13 @@ Zither.LONG, Zither.SHORT = 0.56, 0.22 -- the longest and shortest strings (m)
 
 Zither.WOODS = {
   { key = "spruce", EL = 12e9, ER = 0.8e9, G = 0.7e9, nu = 0.37, rho = 420, h = 0.0035, eta = 0.008, body = 9, grain = 12,
-    blurb = "light and stiff, the classic top" },
+    blurb = "light, stiff, the classic top" },
   { key = "cedar", EL = 9e9, ER = 0.6e9, G = 0.6e9, nu = 0.37, rho = 380, h = 0.0038, eta = 0.009, body = 7, grain = 10,
     blurb = "warm, it opens at once" },
   { key = "maple", EL = 12.5e9, ER = 1.5e9, G = 1.1e9, nu = 0.40, rho = 650, h = 0.0035, eta = 0.010, body = 10, grain = 13,
-    blurb = "dense and bright, a little hard" },
+    blurb = "dense, bright, a little hard" },
   { key = "paulownia", EL = 6.5e9, ER = 0.4e9, G = 0.35e9, nu = 0.35, rho = 280, h = 0.0060, eta = 0.012, body = 11, grain = 13,
-    blurb = "the koto's wood, the lightest" },
+    blurb = "the koto's, the lightest" },
   { key = "koa", EL = 12e9, ER = 1.2e9, G = 0.9e9, nu = 0.40, rho = 600, h = 0.0035, eta = 0.009, body = 6, grain = 10,
     blurb = "sweet and dark" },
 }

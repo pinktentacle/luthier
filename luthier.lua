@@ -443,13 +443,23 @@ end
 local function draw_message()
   if not message or util.time() > message_until then return end
   local a = util.clamp((message_until - util.time()) / 0.4, 0, 1)
-  local w = screen.text_extents(message)
+  -- as many lines as it needs
+  local lines, w = { "" }, 0
+  for word in message:gmatch("%S+") do
+    local l = lines[#lines]
+    local longer = l == "" and word or (l .. " " .. word)
+    if l ~= "" and screen.text_extents(longer) > 124 then lines[#lines + 1] = word
+    else lines[#lines] = longer end
+  end
+  for _, l in ipairs(lines) do w = math.max(w, (screen.text_extents(l))) end
   screen.level(0)
-  screen.rect(0, 0, math.max(113, math.min(128, w + 4)), 8)
+  screen.rect(0, 0, w + 4 > 113 and 128 or 113, 8 * #lines + (#lines > 1 and 1 or 0))
   screen.fill()
   screen.level(math.floor(14 * a + 1))
-  screen.move(2, 6)
-  screen.text(message)
+  for i, l in ipairs(lines) do
+    screen.move(2, 8 * i - 2)
+    screen.text(l)
+  end
 end
 
 -- a bar's side view on the bench: thickness down from a flat top, the
@@ -623,7 +633,7 @@ local function draw_resonator(bar)
   if kind == "none" then
     screen.level(6)
     screen.move(1, 44)
-    screen.text("no resonator: E2 a tube or a gourd")
+    screen.text("E2: add a tube or a gourd")
     screen.level(4)
     screen.move(1, 52)
     screen.text(string.format("the bar: %.1f Hz", f1))
@@ -818,11 +828,11 @@ local function draw_rack()
   local f = b:modes().f[1]
   screen.level(10)
   screen.move(64, 52)
-  screen.text_center(string.format("%d x %d mm  %s", math.floor(b.L0 * 1000), math.floor(b.h0 * 1000),
-    "as it is: " .. name_of(note_of(f))))
+  screen.text_center(string.format("%d x %d mm%s: %s", math.floor(b.L0 * 1000), math.floor(b.h0 * 1000),
+    b.knot and ", a knot" or "  as it is", name_of(note_of(f))))
   screen.level(4)
   screen.move(64, 61)
-  screen.text_center(m.blurb .. (b.knot and ", a knot" or ""))
+  screen.text_center(m.blurb)
 end
 
 local function draw_frame()

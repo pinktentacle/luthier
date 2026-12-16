@@ -195,7 +195,7 @@ function Bar:phi(i, u)
   local w = self:modes().shape[i]
   if not w then return 0 end
   local p = math.max(0, math.min(1, u)) * N
-  local j = math.min(N, math.floor(p))
+  local j = math.min(N - 1, math.floor(p)) -- the very end is the last piece's end
   local a = p - j
   return w[j + 1] * (1 - a) + w[j + 2] * a
 end
