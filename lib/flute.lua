@@ -17,9 +17,9 @@ local Flute = {}
 Flute.__index = Flute
 
 Flute.TUBES = {
-  { key = "bamboo", rough = 1.4, wall = 0.003, body = 9, blurb = "the bansuri's: light and breathy" },
+  { key = "bamboo", rough = 1.4, wall = 0.003, body = 9, blurb = "a bansuri's: light, breathy" },
   { key = "cane", rough = 1.25, wall = 0.0015, body = 11, blurb = "thin walls, quick to speak" },
-  { key = "boxwood", rough = 1.05, wall = 0.005, body = 7, blurb = "turned and oiled: smooth, sweet" },
+  { key = "boxwood", rough = 1.05, wall = 0.005, body = 7, blurb = "turned, oiled: smooth, sweet" },
   { key = "brass", rough = 1.0, wall = 0.0008, body = 13, blurb = "a tin whistle's: bright, thin" },
   { key = "clay", rough = 1.6, wall = 0.004, body = 5, blurb = "fired earth: soft and airy" },
 }

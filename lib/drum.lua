@@ -50,7 +50,7 @@ Drum.SHELLS = {
 
 Drum.HEADS = {
   { key = "goatskin", sigma = 0.22, eta = 0.010, tmax = 4200, look = 9, blurb = "thin and lively, warm" },
-  { key = "calfskin", sigma = 0.30, eta = 0.012, tmax = 4800, look = 7, blurb = "the timpanist's, dark and soft" },
+  { key = "calfskin", sigma = 0.30, eta = 0.012, tmax = 4800, look = 7, blurb = "a timpanist's: dark, soft" },
   { key = "mylar", sigma = 0.25, eta = 0.004, tmax = 6500, look = 13, blurb = "plastic, bright, rings long" },
   { key = "two-ply", sigma = 0.45, eta = 0.009, tmax = 8000, look = 11, blurb = "thick mylar, fat and short" },
 }
